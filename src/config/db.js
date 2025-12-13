@@ -1,4 +1,5 @@
 const mysql = require('mysql2/promise');
+const cerateTables = require('./tables');
 require('dotenv').config();
 
 const pool = mysql.createPool({
@@ -11,11 +12,26 @@ const pool = mysql.createPool({
   queueLimit: 0,
 });
 
-pool.getConnection()
-  .then(conn => {
+async function initDB() {
+  try {
+    const conn = await pool.getConnection();
     console.log('Database connected successfully.');
+
+    // Only run in development
+    if (process.env.NODE_ENV !== 'production') {
+      // Users table
+      await cerateTables(conn);
+
+      console.log('Tables ensured for development.');
+    }
+
     conn.release();
-  })
-  .catch(err => console.error('Database connection failed:', err));
+  } catch (err) {
+    console.error('Database connection failed:', err);
+    process.exit(1);
+  }
+}
+
+initDB();
 
 module.exports = pool;
