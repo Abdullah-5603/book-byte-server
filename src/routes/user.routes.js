@@ -1,12 +1,15 @@
 const express = require('express');
 const User = require('../database/models/user.model');
 const { validateUserSchema } = require('../utils/validate');
+const { allowedParams } = require('../middleware/middleware');
 const router = express.Router();
 
 // Create user
-router.post('/', async (req, res) => {
+router.post('/',
+  allowedParams(null),
+  async (req, res) => {
   try {
-   const validationError = await validateUserSchema(req.body);
+    const validationError = await validateUserSchema(req.body);
     if (validationError) return res.status(400).json({ error: true, message: validationError });
     const id = await User.create(req.body);
     const user = await User.findById(id);
@@ -17,7 +20,9 @@ router.post('/', async (req, res) => {
 });
 
 // Get all users
-router.get('/', async (req, res) => {
+router.get('/',
+  allowedParams(null),
+  async (req, res) => {
   try {
     const users = await User.findAll();
     res.json(users);
@@ -27,7 +32,9 @@ router.get('/', async (req, res) => {
 });
 
 // Get single user
-router.get('/:id', async (req, res) => {
+router.get('/:id',
+  allowedParams(['id'], { required: true }),
+  async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ error: 'User not found' });
@@ -38,7 +45,9 @@ router.get('/:id', async (req, res) => {
 });
 
 // Update user
-router.put('/:id', async (req, res) => {
+router.put('/:id', 
+  allowedParams(['id'], { required: true }),
+  async (req, res) => {
   try {
     const validationError = await validateUserSchema(req.body);
     if (validationError) return res.status(400).json({ error: true, message: validationError });
@@ -50,7 +59,9 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete user
-router.delete('/:id', async (req, res) => {
+router.delete('/:id',
+  allowedParams(['id'], { required: true }),
+  async (req, res) => {
   try {
     const affected = await User.delete(req.params.id);
     res.json({ deleted: affected });
