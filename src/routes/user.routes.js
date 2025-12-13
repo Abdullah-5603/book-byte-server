@@ -1,12 +1,16 @@
 const express = require('express');
 const User = require('../database/models/user.model');
+const { validateUserSchema } = require('../utils/validate');
 const router = express.Router();
 
 // Create user
 router.post('/', async (req, res) => {
   try {
+   const validationError = await validateUserSchema(req.body);
+    if (validationError) return res.status(400).json({ error: true, message: validationError });
     const id = await User.create(req.body);
-    res.status(201).json({ id });
+    const user = await User.findById(id);
+    res.status(201).json(user);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -36,6 +40,8 @@ router.get('/:id', async (req, res) => {
 // Update user
 router.put('/:id', async (req, res) => {
   try {
+    const validationError = await validateUserSchema(req.body);
+    if (validationError) return res.status(400).json({ error: true, message: validationError });
     const affected = await User.update(req.params.id, req.body);
     res.json({ updated: affected });
   } catch (err) {
