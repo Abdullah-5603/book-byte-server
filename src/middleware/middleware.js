@@ -1,45 +1,62 @@
-const allowedParams =
+const allowedQueryParams =
     (allowedParams = null, options = { required: false }) =>
-    (req, res, next) => {
-        const receivedParams = Object.keys(req.query);
+        (req, res, next) => {
+            const receivedParams = Object.keys(req.query);
 
-        // Case 1: No query params allowed at all
-        if (allowedParams === null) {
-            if (receivedParams.length > 0) {
+            if (allowedParams === null) {
+                if (receivedParams.length > 0) {
+                    return res.status(400).json({
+                        error: true,
+                        message: "This API does not accept query parameters.",
+                    });
+                }
+                return next();
+            }
+
+            if (receivedParams.length === 0) {
+                if (options.required) {
+                    return res.status(400).json({
+                        error: true,
+                        message: "Missing required query parameters.",
+                    });
+                }
+                return next();
+            }
+
+            const invalidParams = receivedParams.filter(
+                (p) => !allowedParams.includes(p)
+            );
+
+            if (invalidParams.length > 0) {
                 return res.status(400).json({
                     error: true,
-                    message: "This API does not accept any query parameters.",
+                    message: "Invalid query parameters.",
                 });
             }
-            return next();
-        }
 
-        // Case 2: Query params are optional but restricted
-        if (receivedParams.length === 0) {
-            if (options.required === true) {
+            next();
+        };
+
+const allowedRouteParams =
+    (allowedParams = []) =>
+        (req, res, next) => {
+            const receivedParams = Object.keys(req.params);
+
+            const invalidParams = receivedParams.filter(
+                (p) => !allowedParams.includes(p)
+            );
+
+            if (invalidParams.length > 0) {
                 return res.status(400).json({
                     error: true,
-                    message: "Missing required query parameters.",
+                    message: "Invalid route parameters.",
                 });
             }
-            return next();
-        }
 
-        // Case 3: Validate allowed query params
-        const invalidParams = receivedParams.filter(
-            (param) => !allowedParams.includes(param)
-        );
-
-        if (invalidParams.length > 0) {
-            return res.status(400).json({
-                error: true,
-                message: "Invalid query parameters.",
-            });
-        }
-
-        next();
-    };
+            next();
+        };
 
 module.exports = {
-    allowedParams,
+    allowedQueryParams,
+    allowedRouteParams,
 };

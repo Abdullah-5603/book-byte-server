@@ -19,6 +19,11 @@ const User = {
     return rows[0];
   },
 
+  findByEmail: async (email) => {
+    const [rows] = await pool.promise().query('SELECT * FROM users WHERE email = ?', [email]);
+    return rows[0];
+  },
+
   update: async (id, { name, email, contact }) => {
     const [result] = await pool.promise().query(
       'UPDATE users SET name = ?, email = ?, contact = ? WHERE id = ?',
